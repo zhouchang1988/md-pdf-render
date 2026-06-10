@@ -1,0 +1,14 @@
+- generic [active] [ref=e1]:
+  - heading "Mermaid 渲染验证" [level=1] [ref=e2]
+  - generic [ref=e3]:
+    - paragraph [ref=e4]: 请打开 PDF 文件验证 Mermaid 图表是否渲染成功：
+    - list [ref=e5]:
+      - listitem [ref=e6]:
+        - link "mermaid-test-final.pdf" [ref=e7] [cursor=pointer]:
+          - /url: mermaid-test-final.pdf
+    - paragraph [ref=e8]: 预期结果：
+    - list [ref=e9]:
+      - listitem [ref=e10]: ✅ 8 个 Mermaid 图表（流程图、序列图、类图、甘特图、状态图、饼图、ER 图、思维导图）
+      - listitem [ref=e11]: ✅ 每个图表都应该是可视化的 SVG 图形
+      - listitem [ref=e12]: ✅ 不应该显示原始代码块
+    - paragraph [ref=e13]: "文件大小: 402K (包含 8 个 SVG 图表)"
