@@ -1,8 +1,13 @@
 #!/usr/bin/env node
 /**
- * md-to-pdf — 将 Markdown 转为高保真 PDF，效果与编辑器预览一致
+ * md-pdf-render — 将 Markdown 转为高保真 PDF，效果与编辑器预览一致
  *
- * 用法: node md-to-pdf.mjs <input.md> [output.pdf] [--css custom.css] [--theme github|vscode]
+ * 用法: node md-pdf-render.mjs <input.md> [output.pdf] [--css custom.css] [--theme github|vscode]
+ *
+ * CJK 字体说明：
+ *   macOS 自带 "Hiragino Sans GB", "Songti SC", "Heiti SC", "STSong"
+ *   Windows 自带 "Microsoft YaHei", "SimSun", "SimHei"
+ *   建议安装 Noto Sans CJK SC 以获得最佳跨平台体验
  */
 
 import fs from 'fs';
@@ -22,7 +27,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // ─── 参数解析 ───────────────────────────────────────────────
 const args = process.argv.slice(2);
 if (args.length === 0 || args.includes('--help')) {
-  console.log(`用法: node md-to-pdf.mjs <input.md> [output.pdf] [选项]
+  console.log(`用法: node md-pdf-render.mjs <input.md> [output.pdf] [选项]
 
 选项:
   --css <path>        自定义 CSS 文件路径
@@ -36,6 +41,7 @@ if (args.length === 0 || args.includes('--help')) {
   --footer <text>     页脚文本（支持 %title%, %page%, %total%）
   --no-math           禁用数学公式渲染
   --no-emoji          禁用 Emoji 渲染
+  --pagebreak         在每段 h1 标题前自动分页（适用于书籍章节合集）
   --timeout <ms>      超时时间（毫秒），默认 60000
   --help              显示帮助`);
   process.exit(0);
@@ -66,6 +72,7 @@ const headerText = getArg('--header');
 const footerText = getArg('--footer');
 const noMath = args.includes('--no-math');
 const noEmoji = args.includes('--no-emoji');
+const pagebreak = args.includes('--pagebreak');
 const timeout = parseInt(getArg('--timeout')) || 60000;
 
 // ─── Markdown 渲染 ──────────────────────────────────────────
@@ -118,8 +125,25 @@ if (!noMath) {
   });
 }
 
-const markdown = fs.readFileSync(inputFile, 'utf-8');
+let markdown = fs.readFileSync(inputFile, 'utf-8');
+
+// ─── 分页标记处理 ─────────────────────────────────────────────
+// 支持 Markdown 中的 <!-- pagebreak --> 注释，替换为分页 div
+markdown = markdown.replace(/<!--\s*pagebreak\s*-->/gi, '<div class="page-break"></div>\n');
+
 let htmlBody = md.render(markdown);
+
+// --pagebreak 模式：在每个 h1 前自动分页（第一个除外）
+if (pagebreak) {
+  // 在第一个 h1 上标记 skip，其余 h1 前插入分页
+  htmlBody = htmlBody.replace(/<h1/g, (match, offset) => {
+    // 第一个出现的 h1 不加分页
+    if (htmlBody.indexOf('<h1') === offset) {
+      return '<h1 class="no-page-break"';
+    }
+    return '<div class="page-break"></div>\n<h1';
+  });
+}
 
 // ─── TOC 生成 ────────────────────────────────────────────────
 if (toc) {
@@ -152,8 +176,8 @@ const themes = {
       --color-link: #0969da;
       --color-code-bg: #f6f8fa;
       --color-blockquote: #656d76;
-      --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
-      --font-code: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      --font-body: "Hiragino Sans GB", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "WenQuanYi Micro Hei", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      --font-code: "Hiragino Sans GB", "PingFang SC", "Microsoft YaHei", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
     }
   `,
   vscode: `
@@ -164,8 +188,8 @@ const themes = {
       --color-link: #4fc1ff;
       --color-code-bg: #2d2d2d;
       --color-blockquote: #9e9e9e;
-      --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      --font-code: "Cascadia Code", Menlo, Monaco, "Courier New", monospace;
+      --font-body: "Hiragino Sans GB", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "WenQuanYi Micro Hei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-code: "Hiragino Sans GB", "PingFang SC", "Microsoft YaHei", "Cascadia Code", Menlo, Monaco, "Courier New", monospace;
     }
   `
 };
@@ -422,7 +446,7 @@ ${mermaidScript}
 
 // ─── PDF 生成 ────────────────────────────────────────────────
 console.log(`转换中: ${inputFile} → ${outputFile}`);
-console.log(`主题: ${theme} | 纸张: ${format} | 边距: ${margin}${mermaid ? ' | Mermaid: 启用' : ''}${!noMath ? ' | KaTeX: 启用' : ''}${!noEmoji ? ' | Emoji: 启用' : ''}`);
+console.log(`主题: ${theme} | 纸张: ${format} | 边距: ${margin}${mermaid ? ' | Mermaid: 启用' : ''}${!noMath ? ' | KaTeX: 启用' : ''}${!noEmoji ? ' | Emoji: 启用' : ''}${pagebreak ? ' | 章节分页: 启用' : ''}`);
 
 const browser = await puppeteer.launch({ headless: true });
 const page = await browser.newPage();

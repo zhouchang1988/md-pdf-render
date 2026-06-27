@@ -1,4 +1,4 @@
-# md-to-pdf
+# md-pdf-render
 
 将 Markdown 文件转换为高保真 PDF，渲染效果与编辑器 Markdown 预览完全一致。
 
@@ -32,16 +32,16 @@ cd scripts && npm install
 
 ```bash
 # 转换单个文件（输出同名 .pdf）
-node scripts/md-to-pdf.mjs README.md
+node scripts/md-pdf-render.mjs README.md
 
 # 指定输出路径
-node scripts/md-to-pdf.mjs docs/guide.md output/guide.pdf
+node scripts/md-pdf-render.mjs docs/guide.md output/guide.pdf
 
 # 暗色主题 + 目录
-node scripts/md-to-pdf.mjs notes.md --theme vscode --toc
+node scripts/md-pdf-render.mjs notes.md --theme vscode --toc
 
 # 自定义样式 + Letter 纸张
-node scripts/md-to-pdf.mjs report.md --css brand.css --format Letter
+node scripts/md-pdf-render.mjs report.md --css brand.css --format Letter
 ```
 
 ### 命令行选项
@@ -124,13 +124,13 @@ $$
 
 ```bash
 # 基本 Mermaid 渲染
-node scripts/md-to-pdf.mjs docs/diagrams.md diagrams.pdf --mermaid
+node scripts/md-pdf-render.mjs docs/diagrams.md diagrams.pdf --mermaid
 
 # Mermaid + 暗色主题
-node scripts/md-to-pdf.mjs docs/diagrams.md diagrams-dark.pdf --mermaid --theme vscode
+node scripts/md-pdf-render.mjs docs/diagrams.md diagrams-dark.pdf --mermaid --theme vscode
 
 # Mermaid + 横向排版（适合复杂图表）
-node scripts/md-to-pdf.mjs docs/diagrams.md diagrams-landscape.pdf --mermaid --landscape
+node scripts/md-pdf-render.mjs docs/diagrams.md diagrams-landscape.pdf --mermaid --landscape
 ```
 
 支持的 Mermaid 图表类型：
@@ -155,13 +155,13 @@ node scripts/md-to-pdf.mjs docs/diagrams.md diagrams-landscape.pdf --mermaid --l
 
 ```bash
 # 显示标题作为页眉，页码作为页脚
-node scripts/md-to-pdf.mjs input.md --header "%title%" --footer "%page% / %total%"
+node scripts/md-pdf-render.mjs input.md --header "%title%" --footer "%page% / %total%"
 
 # 只显示页脚页码
-node scripts/md-to-pdf.mjs input.md --footer "第 %page% 页"
+node scripts/md-pdf-render.mjs input.md --footer "第 %page% 页"
 
 # 自定义文本
-node scripts/md-to-pdf.mjs input.md --header "机密文档" --footer "内部使用"
+node scripts/md-pdf-render.mjs input.md --header "机密文档" --footer "内部使用"
 ```
 
 **支持的变量**:
@@ -217,7 +217,7 @@ node scripts/md-to-pdf.mjs input.md --header "机密文档" --footer "内部使�
 ```bash
 # 转换目录下所有 .md 文件
 for f in docs/*.md; do
-  node scripts/md-to-pdf.mjs "$f" "output/$(basename "${f%.md}.pdf")"
+  node scripts/md-pdf-render.mjs "$f" "output/$(basename "${f%.md}.pdf")"
 done
 ```
 

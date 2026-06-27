@@ -1,12 +1,12 @@
 ---
-name: "md-to-pdf"
+name: "md-pdf-render"
 description: "将 Markdown 文件转换为高保真 PDF，效果与编辑器预览完全一致。支持 GFM 语法、代码高亮、表格、任务列表、目录生成、自定义 CSS 和多种主题。"
 version: "1.0.0"
 tags: ["markdown", "pdf", "convert", "export", "document", "github-flavored"]
 bindShells: ["ClaudeCode"]
 ---
 
-# MD-to-PDF Skill
+# md-pdf-render Skill
 
 将 Markdown 文件转换为 PDF，渲染效果与编辑器 Markdown 预览完全一致。
 
@@ -38,7 +38,7 @@ cd <skill-path>/scripts && npm install
 ### 第二步 —— 执行转换
 
 ```bash
-node <skill-path>/scripts/md-to-pdf.mjs <输入文件.md> [输出文件.pdf] [选项]
+node <skill-path>/scripts/md-pdf-render.mjs <输入文件.md> [输出文件.pdf] [选项]
 ```
 
 **选项：**
@@ -64,27 +64,27 @@ node <skill-path>/scripts/md-to-pdf.mjs <输入文件.md> [输出文件.pdf] [�
 ### 基本转换
 
 ```bash
-node md-to-pdf.mjs README.md
+node md-pdf-render.mjs README.md
 # 输出: README.pdf (GitHub 风格)
 ```
 
 ### 暗色主题 + 目录
 
 ```bash
-node md-to-pdf.mjs docs/guide.md guide.pdf --theme vscode --toc
+node md-pdf-render.mjs docs/guide.md guide.pdf --theme vscode --toc
 ```
 
 ### 自定义样式 + Letter 纸张
 
 ```bash
-node md-to-pdf.mjs report.md --css brand.css --format Letter --margin 20mm
+node md-pdf-render.mjs report.md --css brand.css --format Letter --margin 20mm
 ```
 
 ### 批量转换（配合 shell）
 
 ```bash
 for f in docs/*.md; do
-  node md-to-pdf.mjs "$f"
+  node md-pdf-render.mjs "$f"
 done
 ```
 
